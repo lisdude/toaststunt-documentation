@@ -1,5 +1,9 @@
 # Changelog for toaststunt-documentation repo
 
+## 2026.12.13
+* Documented ToastStunt 2.8.1 `frandom()` precision, rounding, bounds, and errors in the manual and help. Corrected the one-argument lower bound to `0.0` and described the generator shared with `random()`.
+* Updated the release status of duplicate JSON key handling and negative integer powers of `-1`.
+
 ## 2026.11.14
 * Corrected manual and function help for ToastStunt 2.8.0 runtime-variable flags, boolean flag arguments, FileIO and crypt errors, parent validation, and task queue fields.
 * Added direct `function_info()` help and documented the `-3` integer-or-BOOL argument type; corrected its `suspend()` example.

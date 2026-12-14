@@ -2,7 +2,7 @@
 
 ## Written for ToastStunt Version 2.8+
 
-Released behavior is documented through ToastStunt 2.8.0. Notes labeled **ToastStunt 2.8.1 (unreleased)** describe subsequent mainline changes that are not available in the 2.8.0 release.
+This manual covers ToastStunt through version 2.8.1 (December 13, 2026).
 
 by Pavel Curtis et al
 
@@ -940,7 +940,7 @@ MOO also supports the exponentiation operation, also known as "raising to a powe
 
 > Note: if the first operand is an integer, then the second operand must also be an integer. If the first operand is a floating-point number, then the second operand can be either kind of number. Although it is legal to raise an integer to a negative power, it is unlikely to be terribly useful.
 
-> **ToastStunt 2.8.1 (unreleased):** Negative integer powers of `-1` now have the correct sign: `(-1) ^ -1` returns `-1`, and `(-1) ^ -2` returns `1`. ToastStunt 2.8.0 returns the opposite signs for these cases.
+> **ToastStunt 2.8.1** — Negative integer powers of `-1` now have the correct sign: `(-1) ^ -1` returns `-1`, and `(-1) ^ -2` returns `1`. ToastStunt 2.8.0 returns the opposite signs for these cases.
 
 #### Bitwise Operators
 
@@ -2711,7 +2711,7 @@ value parse_json (str json [, str mode])
 
 If the specified string is not valid JSON, E_INVARG is raised.
 
-**ToastStunt 2.8.1 (unreleased):** JSON objects with duplicate keys are rejected with `E_INVARG`, including nested objects. Keys are compared as MOO map keys after decoding, so names that differ only in case or collide after decoding escapes or embedded type tags are also rejected. For example, `{"a": 1, "A": 2}` is rejected in either mode; `{"a": 1, "a|str": 2}` is rejected in `"embedded-types"` mode. ToastStunt 2.8.0 silently keeps the first value when such keys collide.
+**ToastStunt 2.8.1** — JSON objects with duplicate keys are rejected with `E_INVARG`, including nested objects. Keys are compared as MOO map keys after decoding, so names that differ only in case or collide after decoding escapes or embedded type tags are also rejected. For example, `{"a": 1, "A": 2}` is rejected in either mode; `{"a": 1, "a|str": 2}` is rejected in `"embedded-types"` mode. ToastStunt 2.8.0 silently keeps the first value when such keys collide.
 
 The optional mode controls how JSON strings and object keys are interpreted. In `"common-subset"` mode (the default), they are returned as MOO strings. In `"embedded-types"` mode, type tags are used to reconstruct MOO values; see `generate_json()` for the encoding format.
 
@@ -2758,6 +2758,8 @@ random -- Return a random integer
 
 int `random` ([int mod, [int range]])
 
+As of ToastStunt 2.8.1, `random()` and `frandom()` share a 64-bit Mersenne Twister. A wizard can call `reseed_random()` to reseed the shared generator.
+
 mod must be a positive integer; otherwise, `E_INVARG` is raised.  If mod is not provided, it defaults to the largest MOO integer, which will depend on if you are running 32 or 64-bit.
 
 if range is provided then an integer in the range of mod to range (inclusive) is returned.
@@ -2770,9 +2772,22 @@ random(1, 5000)             => integer between 1 and 5000
 
 **Function: `frandom`**
 
-float `frandom` (FLOAT mod1 [, FLOAT mod2])
+float `frandom`(FLOAT max)
 
-If only one argument is given, a floating point number is chosen randomly from the range `[1.0..mod1]` and returned. If two arguments are given, a floating point number is randomly chosen from the range `[mod1..mod2]`.
+float `frandom`(FLOAT min, FLOAT max [, INT precision])
+
+With one argument, the lower bound is `0.0`. With two bounds, the first sets the minimum and the second sets the maximum. For increasing bounds, the unrounded result includes the lower bound and excludes the upper bound.
+
+ToastStunt 2.8.1 adds the optional third argument, `precision`. Supply both bounds to round the result to 0 through 15 decimal places. Values outside this range raise `E_INVARG`. The result is always a FLOAT, even at precision 0. After rounding, the server clamps the result to the supplied bounds, so it can return the upper bound.
+
+```
+frandom(1.0)           => a float from 0.0 up to but excluding 1.0
+frandom(0.0, 1.0, 2)   => for example, 0.37 or 1.0
+frandom(1.0, 6.0, 0)   => a whole-number float from 1.0 through 6.0
+frandom(0.0, 1.0, 16)  error--> E_INVARG
+```
+
+As of ToastStunt 2.8.1, `random()` and `frandom()` share a 64-bit Mersenne Twister. A wizard can call `reseed_random()` to reseed the shared generator.
 
 **Function: `random_bytes`**
 
@@ -5210,7 +5225,7 @@ Response bodies are MOO binary strings unless parse is true; line breaks appear 
 
 Invalid options or incompatible combinations raise `E_INVARG`. Transfer and response parsing failures return `["error" -> ERR, "message" -> STR]`: `E_QUOTA` for an oversized response, `E_INVARG` for a transfer error or invalid JSON, and `E_INTRPT` for a transfer aborted during shutdown. HTTP status codes such as 404 do not cause an error; set full to a true value to retrieve the status code.
 
-**ToastStunt 2.8.1 (unreleased):** With `"parse"` enabled, `curl()` rejects duplicate JSON object keys, including case-insensitive collisions and collisions after decoding escapes. It returns an error map containing `"error" -> E_INVARG` and `"message" -> "Response body is not valid JSON"`, even when `"full"` is enabled. ToastStunt 2.8.0 silently keeps the first value for colliding keys. See `parse_json()` for the key comparison rules.
+**ToastStunt 2.8.1** — With `"parse"` enabled, `curl()` rejects duplicate JSON object keys, including case-insensitive collisions and collisions after decoding escapes. It returns an error map containing `"error" -> E_INVARG` and `"message" -> "Response body is not valid JSON"`, even when `"full"` is enabled. ToastStunt 2.8.0 silently keeps the first value for colliding keys. See `parse_json()` for the key comparison rules.
 
 ```
 curl("https://example.com/", 1, 30);
